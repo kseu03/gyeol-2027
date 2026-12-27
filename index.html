@@ -369,6 +369,12 @@ select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 .preorder-text{font-size:12.5px;line-height:1.72;color:var(--ink-2)}
 .preorder-btn{width:100%;height:46px;font-size:15px}
 .preorder-box .copy-note{margin-top:0;text-align:left;min-height:0}
+.flow-steps{display:grid;gap:7px;margin:2px 0 4px;padding:0;list-style:none}
+.flow-steps li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start;font-size:12.5px;line-height:1.62;color:var(--ink-2)}
+.flow-steps strong{font-weight:700;color:var(--ink)}
+.flow-n{display:grid;place-items:center;width:18px;height:18px;margin-top:1px;border-radius:1px;border:1px solid var(--vermilion);color:var(--vermilion-deep);font-family:var(--serif);font-size:11px;font-weight:700;line-height:1}
+#unlock-pay-actions{flex-direction:column;gap:8px}
+#unlock-pay-actions .btn-vermilion,#unlock-pay-actions .btn-gold{flex:none;width:100%}
 
 /* reveal */
 .reveal{animation:rise .45s ease both}
@@ -525,23 +531,33 @@ select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
     <div class="pay-box">
       <div class="pay-row"><span>이용 금액</span><strong>990원 (1회 결제 · 구독 아님)</strong></div>
       <div class="pay-row"><span>열람 범위</span><strong>3~12월 열 달 (1~2월은 무료)</strong></div>
-      <div class="pay-row total"><span>결제 방법</span><strong id="unlock-method">사전 신청 후 개별 안내</strong></div>
+      <div class="pay-row total"><span>신청 방법</span><strong id="unlock-method">1:1 오픈채팅 · 990원 송금</strong></div>
     </div>
-    <div class="modal-actions" id="unlock-pay-actions" hidden>
-      <a class="btn-vermilion" id="pay-link" href="#" target="_blank" rel="noopener">결제하러 가기 · 990원</a>
+    <div class="preorder-box" id="unlock-flow">
+      <p class="preorder-title">신청은 세 단계면 끝나요</p>
+      <ol class="flow-steps">
+        <li><span class="flow-n" aria-hidden="true">1</span><span>아래 <strong>신청 문구 복사</strong> 버튼을 눌러요.</span></li>
+        <li><span class="flow-n" aria-hidden="true">2</span><span><strong>1:1 오픈채팅 입장</strong> 버튼으로 채팅방에 들어가요.</span></li>
+        <li><span class="flow-n" aria-hidden="true">3</span><span>복사한 문구를 붙여 넣고 <strong>990원을 송금</strong>해요. 송금이 확인되는 대로 <strong>전체 리포트 링크</strong>를 보내 드려요.</span></li>
+      </ol>
+      <button type="button" class="btn-gold preorder-btn" id="copy-request-btn">신청 문구 복사</button>
+      <p class="copy-note" id="request-note">복사한 문구는 오픈채팅방에 그대로 붙여 넣어 주세요.</p>
+    </div>
+    <div class="modal-actions" id="unlock-pay-actions">
+      <a class="btn-vermilion" id="pay-link" href="https://open.kakao.com/o/sDD9Fl3i" target="_blank" rel="noopener noreferrer">1:1 오픈채팅 입장 · 990원</a>
       <button type="button" class="btn-gold" data-close>다음에 볼게요</button>
     </div>
-    <p class="soon-note" id="unlock-pay-note" hidden>결제가 끝나면 열 달 리포트 열람 링크를 받으실 수 있어요. 결제 전에 총액 990원과 환불 규정을 다시 확인해 주세요.</p>
+    <p class="soon-note" id="unlock-pay-note">오픈채팅은 1:1 익명 채팅이에요. 990원 송금이 확인되면 3~12월 전체 리포트 링크를 보내 드려요. 결제 전에 총액 990원(1회, 구독 아님)을 다시 확인해 주세요.</p>
 
-    <div class="preorder-box" id="unlock-preorder">
+    <div class="preorder-box" id="unlock-preorder" hidden>
       <p class="preorder-title">지금은 사전 신청을 받고 있어요</p>
       <p class="preorder-text">결제 버튼이 열리는 대로 사전 신청하신 분께 먼저 안내드려요. 아래 문구를 복사해서 운영자에게 보내 주세요.</p>
       <button type="button" class="btn-vermilion preorder-btn" id="preorder-btn">사전 신청 문구 복사</button>
-      <p class="copy-note" id="preorder-note">문구를 복사해 DM·댓글로 보내 주시면 돼요.</p>
+      <p class="copy-note" id="preorder-note">문구를 복사해 운영자에게 보내 주시면 돼요.</p>
     </div>
-    <p class="soon-note" id="unlock-preorder-note">이 화면에서는 어떤 금액도 청구되지 않아요. 결제가 열리면 이 창에서 바로 결제하실 수 있어요.</p>
+    <p class="soon-note" id="unlock-preorder-note" hidden>이 화면에서는 어떤 금액도 청구되지 않아요. 결제가 열리면 이 창에서 바로 결제하실 수 있어요.</p>
 
-    <div class="modal-actions" id="unlock-close-actions">
+    <div class="modal-actions" id="unlock-close-actions" hidden>
       <button type="button" class="btn-ghost" data-close>닫기</button>
     </div>
   </div>
@@ -555,12 +571,11 @@ select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 
 <script>
 /* ============================================================
-   결제 연결 설정 — 링크 1개만 붙여 넣으면 '결제하러 가기' 버튼이 바로 열립니다.
-   예: 토스 송금 링크 · 카카오 오픈채팅 결제 링크 · 크몽 상품 링크 · 토스페이먼츠 결제창 주소
+   신청·결제 연결 설정 — 1:1 카카오 오픈채팅 링크.
+   모달의 [1:1 오픈채팅 입장 · 990원] 버튼이 이 주소로 새 탭에 열립니다.
    비워 두면 모달에 '사전 신청' 안내가 나옵니다.
-   (GitHub Pages에는 실제 결제창·계좌번호를 올리지 않습니다 — 연결 시 Cloudflare Pages로 이전)
    ============================================================ */
-const PAYMENT_URL = "";
+const PAYMENT_URL = "https://open.kakao.com/o/sDD9Fl3i";
 
 /* ============================================================
    결(結) 운세 · 사주 엔진 (브라우저 전용, 서버 전송 없음)
@@ -1024,13 +1039,21 @@ function hashStr(s) {
   return h >>> 0;
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-/* 결제 연동 시 즉시 열람 훅 — 결제 성공 후 index.html?unlocked=1 로 보내면 3~12월 잠금이 풀린다.
-   정식 서비스에서는 서버가 발급한 서명/코드로 검증해 localStorage('gyeol_unlocked')에 저장한다. */
+/* 구매자 전체 보기 코드 — index.html?k=gyeol27r 로 들어오면 3~12월 잠금이 풀리고,
+   한 번 열면 이 브라우저에 기억해 둔다(localStorage 'gyeol_access_v2').
+   정적 HTML이라 클라이언트 측 잠금은 개발자 도구로 우회할 수 있다. 옛 ?unlocked=1 은 열리지 않는다. */
+var UNLOCK_CODE = 'gyeol27r';
 function isUnlocked() {
+  var token = String(hashStr('gyeol-access:' + UNLOCK_CODE));
   try {
-    if (localStorage.getItem('gyeol_unlocked') === '1') return true;
+    if (localStorage.getItem('gyeol_access_v2') === token) return true;
   } catch (e) {}
-  return /(?:^|[?&#])unlocked=1(?:$|[&#])/.test(location.search + location.hash);
+  var m = (location.search + location.hash).match(/(?:^|[?&#])k=([^&#]+)/);
+  if (m && m[1] === UNLOCK_CODE) {
+    try { localStorage.setItem('gyeol_access_v2', token); } catch (e) {}
+    return true;
+  }
+  return false;
 }
 function elemRGBA(hex, a) {
   var n = parseInt(hex.slice(1), 16);
@@ -1204,7 +1227,7 @@ function renderResult(r) {
     '</section>';
   }).join('');
 
-  // 12개월 (결제 연결 시 ?unlocked=1 → 잠금 해제된 상태로 렌더)
+  // 12개월 (구매자 링크 ?k=gyeol27r → 잠금 해제된 상태로 렌더)
   var unlocked = isUnlocked();
   var openMonths = '', lockedMonths = '';
   r.months.forEach(function (mo) {
@@ -1520,7 +1543,15 @@ function ilKeywords(r) { return r.ilgan.keywords; }
 function buildShareText(r) {
   var inp = r.input;
   var who = inp.name ? inp.name + '님의 ' : '당신의 ';
-  var url = (location.protocol === 'http:' || location.protocol === 'https:') ? location.href : '';
+  var url = '';
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete('k');
+      u.hash = '';
+      url = u.toString();
+    } catch (e) { url = location.origin + location.pathname; }
+  }
   return '[결 · 2027 정미년 신년운세]\n' +
     who + '일간은 ' + r.dayStemHanja + ELEM_INFO[r.dayElem].hanja + ' · ' + r.ilgan.alias + '\n' +
     '2027 한 줄 · ' + r.ilgan.headline + '\n' +
@@ -1677,11 +1708,12 @@ function fallbackCopy(text) {
     if (e.key === 'Escape') { [shareModal, unlockModal].forEach(function (m) { if (!m.hidden) closeModal(m); }); }
   });
 
-  // ---- 결제 연결 상태 반영 — PAYMENT_URL 한 줄만 채우면 '결제하러 가기' 버튼이 바로 열림 ----
+  // ---- 신청·결제 연결 상태 반영 — PAYMENT_URL 이 있으면 1:1 오픈채팅 신청 흐름을 보여 줌 ----
   var payReady = /^https?:\/\//i.test(String(PAYMENT_URL || '').trim());
   (function applyPaymentState() {
     var payActions = $('#unlock-pay-actions');
     var payNote = $('#unlock-pay-note');
+    var flow = $('#unlock-flow');
     var preorder = $('#unlock-preorder');
     var preorderNote = $('#unlock-preorder-note');
     var closeActions = $('#unlock-close-actions');
@@ -1689,7 +1721,8 @@ function fallbackCopy(text) {
     if (payReady) {
       var link = $('#pay-link');
       if (link) link.href = String(PAYMENT_URL).trim();
-      if (method) method.textContent = '아래 버튼에서 바로 결제';
+      if (method) method.textContent = '1:1 오픈채팅 · 990원 송금';
+      if (flow) flow.hidden = false;
       if (payActions) payActions.hidden = false;
       if (payNote) payNote.hidden = false;
       if (preorder) preorder.hidden = true;
@@ -1697,6 +1730,7 @@ function fallbackCopy(text) {
       if (closeActions) closeActions.hidden = true;
     } else {
       if (method) method.textContent = '사전 신청 후 개별 안내';
+      if (flow) flow.hidden = true;
       if (payActions) payActions.hidden = true;
       if (payNote) payNote.hidden = true;
       if (preorder) preorder.hidden = false;
@@ -1705,18 +1739,20 @@ function fallbackCopy(text) {
     }
   })();
 
-  function buildPreorderText() {
+  function buildRequestText() {
     var r = state.reading;
-    var lines = ['[결 · 2027 신년운세] 3~12월 열 달 리포트 사전 신청합니다.'];
+    var lines = ['[결 · 2027 신년운세] 3~12월 열 달 리포트 신청합니다.'];
     if (r && r.input && r.input.name) lines.push('· 이름: ' + r.input.name);
+    else lines.push('· 이름/별명: (   )');
     if (r) lines.push('· 내 일간: ' + r.dayStemKo + ELEM_INFO[r.dayElem].name + ' (' + r.dayStemHanja + ELEM_INFO[r.dayElem].hanja + ')');
     lines.push('· 제일 궁금한 달: (   )월');
+    lines.push('· 입금자명: (   )');
+    lines.push('990원 송금했습니다. 확인되면 3~12월 전체 리포트 링크를 보내 주세요.');
     return lines.join('\n');
   }
-  function copyPreorder() {
-    var note = $('#preorder-note');
-    copyToClipboard(buildPreorderText()).then(function (ok) {
-      note.textContent = ok ? '복사했어요. 운영자에게 그대로 붙여넣어 보내 주세요.' : '복사에 실패했어요. 길게 눌러 직접 복사해 주세요.';
+  function copyRequest(note) {
+    copyToClipboard(buildRequestText()).then(function (ok) {
+      note.textContent = ok ? '복사했어요. 오픈채팅방에 붙여 넣어 보내 주세요.' : '복사에 실패했어요. 길게 눌러 직접 복사해 주세요.';
       note.classList.toggle('ok', ok);
     });
   }
@@ -1728,7 +1764,8 @@ function fallbackCopy(text) {
     if (t.id === 'edit-btn' || t.id === 'edit-btn-top') { expandForm(); }
     if (t.id === 'open-share-btn') { openShare(); }
     if (t.id === 'open-unlock-btn') { openModal(unlockModal); }
-    if (t.id === 'preorder-btn') { copyPreorder(); }
+    if (t.id === 'copy-request-btn') { copyRequest($('#request-note')); }
+    if (t.id === 'preorder-btn') { copyRequest($('#preorder-note')); }
     if (t.id === 'copy-text-btn2') { copyShareText(t); }
     if (t.id === 'save-card-btn') { saveCard(); }
     if (t.id === 'copy-text-btn') { copyShareText(shareNote); }
